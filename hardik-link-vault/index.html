@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hardik Ultra Smart SaaS</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b, #000);
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+/* Main Container */
+.container {
+  max-width: 700px;
+  margin: 50px auto;
+  padding: 20px;
+}
+
+/* Glass Card */
+.card {
+  background: #1f2937;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* Heading */
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #00f2ff;
+}
+
+/* Stats Section */
+.stats {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  flex: 1;
+  background: #111827;
+  padding: 20px;
+  border-radius: 15px;
+  text-align: center;
+}
+
+.stat h3 {
+  color: #00f2ff;
+  font-size: 24px;
+}
+
+/* Inputs */
+input,
+select {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #111827;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border: 2px solid #00f2ff;
+}
+
+/* Buttons */
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  border-radius: 10px;
+  border: none;
+  background: #00f2ff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #00c9d8;
+}
+
+/* Generated Link Box */
+.linkBox {
+  margin-top: 15px;
+  background: #0f172a;
+  padding: 12px;
+  border-radius: 10px;
+  word-break: break-all;
+  font-size: 13px;
+}
+
+/* QR Code */
+#qrcode {
+  margin-top: 20px;
+  text-align: center;
+}
+
+/* Loader */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  color: #00f2ff;
+  font-size: 18px;
+  z-index: 999;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.2);
+  border-top: 4px solid #00f2ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-right: 10px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  .stats {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+<div class="spinner"></div>
+Opening App...
+</div>
+
+<div class="container">
+<div class="card">
+
+<h2>🚀 Hardik Ultra Smart SaaS</h2>
+
+<div class="stats">
+  <div class="stat">
+    <h3 id="totalLinks">0</h3>
+    <p>Links</p>
+  </div>
+  <div class="stat">
+    <h3 id="totalClicks">0</h3>
+    <p>Redirects</p>
+  </div>
+</div>
+
+<select id="platform">
+<option value="youtube">YouTube</option>
+<option value="instagram">Instagram</option>
+<option value="facebook">Facebook</option>
+</select>
+
+<input type="text" id="linkInput" placeholder="Paste profile or channel link">
+
+<button onclick="generate()">Generate Smart Link</button>
+
+<div class="linkBox" id="result"></div>
+
+<button onclick="copyLink()">Copy Link</button>
+
+<div id="qrcode"></div>
+
+</div>
+</div>
+
+<script>
+
+// Device detection
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+// Get params
+const params = new URLSearchParams(window.location.search);
+const p = params.get("p");
+const u = params.get("u");
+
+// Redirect engine
+if(p && u){
+  document.getElementById("loader").style.display="flex";
+
+  let clicks = localStorage.getItem("clicks") || 0;
+  clicks++;
+  localStorage.setItem("clicks", clicks);
+
+  const decoded = decodeURIComponent(u);
+
+  setTimeout(function(){
+    let appLink="";
+    if(p==="youtube"){
+      appLink = isIOS ? "youtube://" : "vnd.youtube://";
+      window.location.href = appLink + decoded;
+    }
+    else if(p==="instagram"){
+      const username = decoded.split("/").filter(Boolean).pop();
+      window.location.href = "instagram://user?username="+username;
+    }
+    else if(p==="facebook"){
+      window.location.href = "fb://facewebmodal/f?href="+decoded;
+    }
+
+    setTimeout(function(){
+      window.location.href = decoded;
+    },1200);
+
+  },600);
+}
+
+// Generate
+function generate(){
+  const platform=document.getElementById("platform").value;
+  const link=document.getElementById("linkInput").value.trim();
+
+  if(link.length<5){
+    alert("Enter valid link");
+    return;
+  }
+
+  const encoded=encodeURIComponent(link);
+  const finalLink=window.location.origin+"/?p="+platform+"&u="+encoded;
+
+  document.getElementById("result").innerText=finalLink;
+
+  document.getElementById("qrcode").innerHTML="";
+  new QRCode(document.getElementById("qrcode"), {
+    text: finalLink,
+    width:160,
+    height:160
+  });
+
+  let total=localStorage.getItem("links")||0;
+  total++;
+  localStorage.setItem("links", total);
+  document.getElementById("totalLinks").innerText=total;
+}
+
+// Copy
+function copyLink(){
+  const text=document.getElementById("result").innerText;
+  if(!text) return;
+  navigator.clipboard.writeText(text);
+  alert("Copied!");
+}
+
+// Load stats
+document.getElementById("totalLinks").innerText=
+localStorage.getItem("links")||0;
+
+document.getElementById("totalClicks").innerText=
+localStorage.getItem("clicks")||0;
+
+</script>
+
+</body>
+</html>
